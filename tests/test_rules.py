@@ -118,3 +118,16 @@ def test_sha1_signature_algorithms_are_weak():
     assert audit(host_key_algorithms="+ssh-rsa") == {"HH015"}
     assert audit(pubkey_algorithms="ssh-ed25519,ssh-dss") == {"HH015"}
     assert audit(pubkey_algorithms="-ssh-rsa") == set()
+
+
+def test_listener_rule_names_the_device_and_skips_loopback():
+    facts = Facts(
+        platform="linux",
+        listeners=[
+            Listener("tcp", "0.0.0.0", 6379, "redis", interface="eth0"),
+            Listener("tcp", "::", 5432, "postgres", interface="lo"),
+        ],
+    )
+    findings = evaluate(facts)
+    assert [f.rule for f in findings] == ["HH009"]
+    assert "Redis is listening on interface eth0" in findings[0].message

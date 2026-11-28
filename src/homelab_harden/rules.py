@@ -289,17 +289,18 @@ def _shadow_rules(facts: Facts) -> list[Finding]:
 def _listener_rules(facts: Facts) -> list[Finding]:
     out = []
     for listener in facts.listeners:
-        if listener.address not in _WILDCARD_HOSTS:
+        if listener.address not in _WILDCARD_HOSTS or listener.interface == "lo":
             continue
         name = SENSITIVE_PORTS.get(listener.port)
         if not name:
             continue
         proc = f" ({listener.process})" if listener.process else ""
+        where = f"interface {listener.interface}" if listener.interface else "all interfaces"
         out.append(
             Finding(
                 "HH009",
                 "high",
-                f"{name} is listening on all interfaces at port {listener.port}{proc}",
+                f"{name} is listening on {where} at port {listener.port}{proc}",
                 f"Bind it to 127.0.0.1 or a LAN IP, or firewall the port; do not expose {name}",
             )
         )

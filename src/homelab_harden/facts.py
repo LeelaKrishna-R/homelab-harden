@@ -37,6 +37,7 @@ class Listener:
     address: str
     port: int
     process: str | None = None
+    interface: str | None = None
 
 
 @dataclass

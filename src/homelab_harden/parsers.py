@@ -111,7 +111,15 @@ def parse_ss_listeners(text: str) -> list[Listener]:
         if "users:" in fields[-1]:
             match = _PROC_NAME.search(fields[-1])
             process = match.group(1) if match else None
+        # A socket bound to one device shows as 0.0.0.0%eth0 or [::]%lo
+        address, _, interface = host.partition("%")
         listeners.append(
-            Listener(proto=fields[0], address=host.strip("[]"), port=int(port), process=process)
+            Listener(
+                proto=fields[0],
+                address=address.strip("[]"),
+                port=int(port),
+                process=process,
+                interface=interface or None,
+            )
         )
     return listeners

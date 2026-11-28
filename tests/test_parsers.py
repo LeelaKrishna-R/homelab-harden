@@ -115,3 +115,10 @@ def test_parse_sshd_config_reads_the_old_pubkey_name_too():
         "pubkeyacceptedkeytypes +ssh-rsa\nhostkeyalgorithms ssh-ed25519\n"
     )
     assert (cfg.pubkey_algorithms, cfg.host_key_algorithms) == ("+ssh-rsa", "ssh-ed25519")
+
+
+def test_parse_ss_listeners_reads_a_device_bound_socket():
+    text = "udp   UNCONN 0 0 0.0.0.0%eth0:6379 0.0.0.0:*\ntcp   LISTEN 0 128 [::]%lo:5432 [::]:*\n"
+    first, second = parsers.parse_ss_listeners(text)
+    assert (first.address, first.port, first.interface) == ("0.0.0.0", 6379, "eth0")
+    assert (second.address, second.port, second.interface) == ("::", 5432, "lo")
